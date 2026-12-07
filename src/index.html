@@ -66,10 +66,13 @@ body.arme #pad .j,body.arme #pad .k{outline:4px solid var(--hi);outline-offset:2
 /* Effets réduits : aucune pulsation CSS. */
 body.reduit *{animation:none!important}
 @keyframes pulse{to{box-shadow:0 3px 0 var(--ink),0 0 18px var(--hero,var(--accent))}}
-#rotate{display:none;border:0;width:100%;cursor:pointer;position:fixed;inset:0;z-index:5;background:var(--s0);color:var(--accent);flex-direction:column;align-items:center;justify-content:center;gap:14px;font:32px Bangers,Impact,sans-serif;text-align:center;padding:24px}
-#rotate span{font-size:64px;display:inline-block;animation:turn 1.6s ease-in-out infinite}
-@keyframes turn{50%{transform:rotate(90deg)}}
-@media (orientation:portrait){.touch #rotate{display:flex}}
+/* En portrait, le terrain et les commandes occupent deux zones distinctes. */
+@media (orientation:portrait){
+  .touch #stage{bottom:52%;grid-template: minmax(0,1fr) / minmax(0,1fr)}
+  .touch #pad{top:48%}
+  .touch #zone{top:0}
+  .touch #reglages{bottom:auto;top:52%}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Les cases et les boutons à la plaque d’encre calée (S2-T5 J8, design-a ; couleurs = jetons). */
 #reglages{gap:9px 11px}
@@ -79,7 +82,6 @@ body.reduit *{animation:none!important}
 #reglages button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #pad button,#fs{box-shadow:5px 4px 0 var(--ink)}
 #pad button.on{transform:translate(5px,4px);box-shadow:none}
-#rotate span{font-size:0;display:block;margin:0 auto 18px;width:54px;height:96px;border:5px solid var(--ink);background:var(--accent);box-shadow:5px 4px 0 var(--ink);border-radius:0}
 </style>
 </head>
 <body>
@@ -98,7 +100,6 @@ body.reduit *{animation:none!important}
   <button data-reglage="vibration" aria-pressed="true">VIBRE : OUI</button><button data-reglage="effets">EFFETS : AUTO</button><button data-reglage="plein" aria-label="Plein écran">⛶ ÉCRAN</button>
   <button data-reglage="boutons" class="tactile">BOUTONS M</button><button data-reglage="opacite" class="tactile">OPACITÉ =</button><button data-reglage="gaucher" class="tactile" aria-pressed="false">MAIN DROITE</button>
 </div>
-<button id="rotate"><span aria-hidden="true"></span>Tourne ton téléphone<br>ou touche ici pour passer en paysage</button>
 <script>window.NIX_ATLAS=/*ATLAS*/;</script>
 <script>/*BUNDLE*/</script>
 </body>

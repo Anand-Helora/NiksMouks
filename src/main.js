@@ -76,7 +76,9 @@ async function boot() {
     scale = Math.min(cap, Math.max(0.75, css * (window.devicePixelRatio || 1) * quality));
     canvas.width = Math.round(VIEW.w * scale); canvas.height = Math.round(VIEW.h * scale);
   }
-  window.addEventListener('resize', resize); resize();
+  window.addEventListener('resize', resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas.parentElement);
+  resize();
 
   let A;
   try {
@@ -101,17 +103,12 @@ async function boot() {
     const r = canvas.getBoundingClientRect();
     game.click(((e.clientX - r.left) / r.width) * VIEW.w, ((e.clientY - r.top) / r.height) * VIEW.h, input);
   });
-  // Plein écran + paysage (S2-T1 J4) : demandés au premier geste tactile, sans jamais bloquer le jeu s'ils sont refusés.
+  // Le plein écran est facultatif et répond au bouton dédié.
   const goFull = async () => {
-    try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch { /* refusé (iPhone, iframe) : on joue dans la page */ }
-    try { await screen.orientation?.lock?.('landscape'); } catch { /* verrouillage indisponible : l'écran « tourne ton téléphone » prend le relais */ }
+    try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch { /* la partie continue dans la page */ }
   };
-  if (touch) window.addEventListener('pointerup', goFull, { once: true });
   if (!document.documentElement.requestFullscreen) document.getElementById('fs')?.remove(); // iPhone : pas de bouton qui ne fait rien
   document.getElementById('fs')?.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen?.(); else goFull(); });
-  document.getElementById('rotate')?.addEventListener('click', goFull);
-  const portrait = matchMedia('(orientation: portrait)');
-  portrait.addEventListener?.('change', () => { if (touch && portrait.matches) autoPause(); });
   const autoPause = () => { game.pause(); input.clear(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); audio.suspend(document.hidden); });
   window.addEventListener('blur', autoPause);
