@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0714">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="Sept copains, un quai, l’élan : marche + POING. Beat’em up façon affiche d’arcade, jouable au téléphone, hors ligne.">
+<meta property="og:title" content="NixMouks — Baston sur le Quai Ouest">
+<meta property="og:description" content="Sept copains, un quai, l’élan : marche + POING. Joue au téléphone, gratuit, hors ligne.">
+<meta property="og:image" content="assets/og-1200x630-silhouettes.png"><!-- au dépôt : URL absolue de Pages (voir publication/LISEZMOI.md) -->
+<meta name="twitter:card" content="summary_large_image">
+<title>NixMouks</title>
+<style>/*FONTS*/</style>
+<style>
+:root{--ink:#12091c;--s0:#0b0714;--s1:#150f24;--s3:#3a3050;--hi:#fff;--accent:#ffd24a;--paper:#fff3d6;--idle:#9d92c4}*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--s0);color:var(--hi);overflow:hidden;font:600 16px "Barlow Condensed","Arial Narrow",Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block;background:var(--s1);box-shadow:0 0 0 3px var(--ink),0 12px 60px rgba(0,0,0,.7)}
+#status{position:fixed;inset:auto 0 46% 0;text-align:center;font-size:22px;color:var(--accent);padding:0 24px}
+#pad{display:none;position:fixed;inset:0;pointer-events:none;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px)}
+.touch[data-mode=play] #pad{display:block}
+#pad>*{position:absolute;pointer-events:auto;touch-action:none}
+/* Stick flottant (S2-T1 J1) : la moitié gauche capte le pouce, l’anneau naît sous lui ; au repos, un fantôme discret. */
+#zone{left:0;top:25%;width:50%;bottom:0}
+#stick{pointer-events:none!important;left:calc(var(--sl) + 22px);bottom:calc(var(--sb) + 28px);width:112px;height:112px;border-radius:50%;border:3px solid var(--hi);background:radial-gradient(circle,rgba(18,9,28,0) 0 38%,rgba(18,9,28,.35) 39%);opacity:.45;transition:opacity .12s}
+#stick.on{opacity:.9;transition:none}
+#stick.armed{border:4px solid var(--hi);box-shadow:0 0 0 3px var(--ink)} /* l'élan est armé : un POING part en élan (S2-T3 J7) */
+body[data-teach=a1] #pad .j,body[data-teach=dash] #pad .j,body[data-teach=super] #pad .s,body[data-teach=swap] #pad .w{opacity:.95;background:var(--accent);outline:3px solid var(--hi);outline-offset:3px;animation:pulse .8s infinite alternate}
+@media (prefers-reduced-motion:reduce){body[data-teach] #pad button{animation:none}}
+#stick::after{content:"";position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(255,255,255,.5);border:2px solid var(--ink);transform:translate(var(--kx,0px),var(--ky,0px))}
+/* Grappe en arc du pouce droit : centres mesurés depuis le coin bas-droit. */
+#pad button{border-radius:50%;border:3px solid var(--ink);background:var(--hi);color:var(--ink);font:700 15px/1 "Barlow Condensed",Arial,sans-serif;box-shadow:0 3px 0 var(--ink);opacity:var(--btn-op,.6);padding:0}
+#pad button.on{transform:translateY(2px);background:var(--accent);opacity:.95}
+#pad .j,#pad .k{width:calc(76px*var(--btn,1));height:calc(76px*var(--btn,1))}
+#pad .j{right:calc(var(--sr) + 80px*var(--btn,1));bottom:calc(var(--sb) + 18px)}
+#pad .k{right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 80px*var(--btn,1))}
+#pad .s{width:calc(60px*var(--btn,1));height:calc(60px*var(--btn,1));right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 166px*var(--btn,1));background:var(--idle);color:var(--ink)}
+#pad .s.ready{background:var(--hero,var(--accent));color:var(--ink);opacity:.95;animation:pulse .6s infinite alternate}
+#pad .w{width:calc(52px*var(--btn,1));height:calc(52px*var(--btn,1));font-size:20px;right:calc(var(--sr) + 18px);bottom:calc(var(--sb) + 236px*var(--btn,1))}
+#fs{display:none;position:fixed;right:calc(env(safe-area-inset-right,0px) + 10px);top:10px;z-index:4;width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:var(--accent);color:var(--ink);font:700 22px/1 Arial,sans-serif;box-shadow:0 3px 0 var(--ink);padding:0}
+.touch[data-mode=pause] #fs,.touch[data-mode=title] #fs{display:block}
+.touch[data-mode=pause] #fs{display:none} /* ⛶ entre dans le panneau de réglages (S2-T4 J4) */
+/* Réglages (S2-T4 J4) : un seul panneau, en PAUSE, 3×3 cases de 92×48 entre TITRE et REPRENDRE ; l'état est écrit. */
+#reglages{display:none;position:fixed;z-index:4;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:translateX(-50%);grid-template-columns:repeat(3,92px);gap:6px}
+[data-mode=pause] #reglages{display:grid}
+body:not(.touch) #reglages .tactile{display:none}
+#reglages button{height:48px;border-radius:10px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:700 15px/1 "Barlow Condensed",Arial,sans-serif;box-shadow:0 3px 0 var(--ink);padding:0 4px;touch-action:manipulation;cursor:pointer}
+#reglages button[aria-pressed=false]{background:var(--s3);color:var(--hi)}
+/* Élan armé (S2-T4 J2) : les deux POINGS s’allument aussi, là où va le pouce droit. */
+body.arme #pad .j,body.arme #pad .k{outline:4px solid var(--hi);outline-offset:2px;opacity:.95}
+/* Gaucher : miroir. */
+.gaucher #zone{left:50%}
+.gaucher #stick{left:auto;right:calc(var(--sr) + 22px)}
+.gaucher #pad .j{right:auto;left:calc(var(--sl) + 80px*var(--btn,1))}
+.gaucher #pad .k,.gaucher #pad .s{right:auto;left:calc(var(--sl) + 14px)}
+.gaucher #pad .w{right:auto;left:calc(var(--sl) + 90px*var(--btn,1));bottom:calc(var(--sb) + 172px*var(--btn,1))}
+/* Aperçu 1,2 s après un changement de taille, d’opacité ou de côté : le pad paraît derrière le voile, sans capter le pouce. */
+.touch[data-mode=pause].apercu #pad{display:block}
+.apercu #pad>*{pointer-events:none!important}
+/* Effets réduits : aucune pulsation CSS. */
+body.reduit *{animation:none!important}
+@keyframes pulse{to{box-shadow:0 3px 0 var(--ink),0 0 18px var(--hero,var(--accent))}}
+#rotate{display:none;border:0;width:100%;cursor:pointer;position:fixed;inset:0;z-index:5;background:var(--s0);color:var(--accent);flex-direction:column;align-items:center;justify-content:center;gap:14px;font:32px Bangers,Impact,sans-serif;text-align:center;padding:24px}
+#rotate span{font-size:64px;display:inline-block;animation:turn 1.6s ease-in-out infinite}
+@keyframes turn{50%{transform:rotate(90deg)}}
+@media (orientation:portrait){.touch #rotate{display:flex}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Les cases et les boutons à la plaque d’encre calée (S2-T5 J8, design-a ; couleurs = jetons). */
+#reglages{gap:9px 11px}
+#reglages button{border-radius:0;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:400 16px/1 Bangers,Impact,sans-serif;white-space:nowrap;box-shadow:5px 4px 0 var(--ink);transform:skewX(-4deg)}
+#reglages button[aria-pressed=false]{background:var(--s3);color:var(--paper)}
+#reglages button:active{transform:skewX(-4deg) translate(5px,4px);box-shadow:none}
+#reglages button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#pad button,#fs{box-shadow:5px 4px 0 var(--ink)}
+#pad button.on{transform:translate(5px,4px);box-shadow:none}
+#rotate span{font-size:0;display:block;margin:0 auto 18px;width:54px;height:96px;border:5px solid var(--ink);background:var(--accent);box-shadow:5px 4px 0 var(--ink);border-radius:0}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="game" width="960" height="540" aria-label="NixMouks, jeu de combat à défilement"></canvas></div>
+<div id="status">Chargement de NixMouks…</div>
+<div id="pad">
+  <div id="zone" aria-label="Zone de déplacement : pose le pouce n’importe où"></div>
+  <div id="stick"></div>
+  <button class="j" data-act="a1">POING G</button><button class="k" data-act="a2">POING D</button>
+  <button class="s" data-act="super">SUPER</button>
+  <button class="w" data-act="swap" aria-label="Changer de personnage">⇄</button>
+</div>
+<button id="fs" aria-label="Plein écran">⛶</button>
+<div id="reglages" role="group" aria-label="Réglages">
+  <button data-reglage="musique">MUSIQUE 10</button><button data-reglage="bruitages">BRUITAGES 10</button><button data-reglage="son" aria-pressed="true">SON : OUI</button>
+  <button data-reglage="vibration" aria-pressed="true">VIBRE : OUI</button><button data-reglage="effets">EFFETS : AUTO</button><button data-reglage="plein" aria-label="Plein écran">⛶ ÉCRAN</button>
+  <button data-reglage="boutons" class="tactile">BOUTONS M</button><button data-reglage="opacite" class="tactile">OPACITÉ =</button><button data-reglage="gaucher" class="tactile" aria-pressed="false">MAIN DROITE</button>
+</div>
+<button id="rotate"><span aria-hidden="true"></span>Tourne ton téléphone<br>ou touche ici pour passer en paysage</button>
+<script>window.NIX_ATLAS=/*ATLAS*/;</script>
+<script>/*BUNDLE*/</script>
+</body>
+</html>

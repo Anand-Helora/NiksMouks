@@ -1,0 +1,16 @@
+{
+  "name": "nixmouks",
+  "version": "3.4.0",
+  "description": "NixMouks — beat'em up façon Double Dragon sur le Quai Ouest",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js && node tests/music.check.mjs && node tests/music-v22.check.mjs && node tests/audio-integration.check.mjs && node tests/music-v23.check.mjs && node tests/tokens.check.mjs && node tests/jetons-t5.check.mjs && node tests/borne.check.mjs && node tools/build.mjs && python3 -I tools/bande.py",
+    "build": "node tools/build.mjs",
+    "verify": "npm test && npm run build"
+  },
+  "devDependencies": {
+    "@fontsource/bangers": "^5.3.0",
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "esbuild": "^0.24.0"
+  }
+}

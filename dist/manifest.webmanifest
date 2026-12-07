@@ -1,0 +1,16 @@
+{
+  "name": "NixMouks — Baston sur le Quai Ouest",
+  "short_name": "NixMouks",
+  "description": "Beat'em up façon affiche d'arcade : sept copains, un quai, l'élan.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#12091c",
+  "theme_color": "#ffd24a",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
