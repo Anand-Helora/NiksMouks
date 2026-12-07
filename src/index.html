@@ -66,12 +66,18 @@ body.arme #pad .j,body.arme #pad .k{outline:4px solid var(--hi);outline-offset:2
 /* Effets réduits : aucune pulsation CSS. */
 body.reduit *{animation:none!important}
 @keyframes pulse{to{box-shadow:0 3px 0 var(--ink),0 0 18px var(--hero,var(--accent))}}
-/* En portrait, le terrain et les commandes occupent deux zones distinctes. */
+#console{position:fixed;inset:0}
+#landscape{display:none;position:absolute;z-index:4;left:50%;top:48%;transform:translateX(-50%);min-height:44px;padding:6px 16px;border:2px solid var(--ink);background:var(--accent);color:var(--ink);font:20px Bangers,Impact,sans-serif;white-space:nowrap}
 @media (orientation:portrait){
-  .touch #stage{bottom:52%;grid-template: minmax(0,1fr) / minmax(0,1fr)}
-  .touch #pad{top:48%}
-  .touch #zone{top:0}
-  .touch #reglages{bottom:auto;top:52%}
+  .touch:not(.turned) #stage{bottom:52%;grid-template:minmax(0,1fr) / minmax(0,1fr)}
+  .touch:not(.turned) #pad{top:48%}
+  .touch:not(.turned) #zone{top:0}
+  .touch:not(.turned) #reglages{bottom:auto;top:58%}
+  .touch #landscape{display:block}
+  .turned #console{inset:0 auto auto 100%;width:100vh;width:100dvh;height:100vw;transform-origin:top left;transform:rotate(90deg)}
+  .turned #pad{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--sb:env(safe-area-inset-left,0px)}
+  .turned #landscape{left:auto;right:calc(env(safe-area-inset-bottom,0px) + 60px);top:4px;transform:none;font-size:16px}
+  .turned[data-mode=play] #landscape,.turned[data-mode=select] #landscape{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Les cases et les boutons à la plaque d’encre calée (S2-T5 J8, design-a ; couleurs = jetons). */
@@ -85,6 +91,7 @@ body.reduit *{animation:none!important}
 </style>
 </head>
 <body>
+<div id="console">
 <div id="stage"><canvas id="game" width="960" height="540" aria-label="NixMouks, jeu de combat à défilement"></canvas></div>
 <div id="status">Chargement de NixMouks…</div>
 <div id="pad">
@@ -99,6 +106,8 @@ body.reduit *{animation:none!important}
   <button data-reglage="musique">MUSIQUE 10</button><button data-reglage="bruitages">BRUITAGES 10</button><button data-reglage="son" aria-pressed="true">SON : OUI</button>
   <button data-reglage="vibration" aria-pressed="true">VIBRE : OUI</button><button data-reglage="effets">EFFETS : AUTO</button><button data-reglage="plein" aria-label="Plein écran">⛶ ÉCRAN</button>
   <button data-reglage="boutons" class="tactile">BOUTONS M</button><button data-reglage="opacite" class="tactile">OPACITÉ =</button><button data-reglage="gaucher" class="tactile" aria-pressed="false">MAIN DROITE</button>
+</div>
+<button id="landscape" type="button" aria-pressed="false">Jouer en paysage</button>
 </div>
 <script>window.NIX_ATLAS=/*ATLAS*/;</script>
 <script>/*BUNDLE*/</script>

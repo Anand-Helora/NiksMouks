@@ -59,10 +59,12 @@ export function createInput(target, onGesture, buttons = [], stick = null) {
     const zone = stick.zone, ring = stick.ring;
     let id = null, ox = 0, oy = 0;
     const place = () => { ring.style.left = `${ox - STICK.size / 2}px`; ring.style.top = `${oy - STICK.size / 2}px`; ring.style.bottom = 'auto'; };
+    const point = stick.point || (e => ({ x: e.clientX, y: e.clientY }));
     const aim = (e) => {
-      let dx = e.clientX - ox, dy = e.clientY - oy;
+      const { x, y } = point(e);
+      let dx = x - ox, dy = y - oy;
       const d = Math.hypot(dx, dy);
-      if (d > STICK.travel) { ox += dx * (1 - STICK.travel / d); oy += dy * (1 - STICK.travel / d); dx = e.clientX - ox; dy = e.clientY - oy; place(); }
+      if (d > STICK.travel) { ox += dx * (1 - STICK.travel / d); oy += dy * (1 - STICK.travel / d); dx = x - ox; dy = y - oy; place(); }
       const now = stickDirsOf(dx, dy);
       for (const k of now) if (!stickDirs.has(k)) pressed.add(k);
       stickDirs.clear(); for (const k of now) stickDirs.add(k);
@@ -71,7 +73,7 @@ export function createInput(target, onGesture, buttons = [], stick = null) {
     zone.addEventListener('pointerdown', (e) => {
       if (id !== null) return;
       e.preventDefault(); id = e.pointerId; try { zone.setPointerCapture?.(id); } catch { /* pointeur déjà relâché : le stick marche sans capture */ }
-      ox = e.clientX; oy = e.clientY; // l'origine est exactement sous le pouce, même au bord : un pouce immobile ne fait jamais marcher (S2-T2, revue code)
+      ({ x: ox, y: oy } = point(e)); // l'origine est exactement sous le pouce, même au bord : un pouce immobile ne fait jamais marcher (S2-T2, revue code)
       place(); ring.classList.add('on'); aim(e); onGesture();
     });
     zone.addEventListener('pointermove', (e) => { if (e.pointerId === id) aim(e); });

@@ -30,8 +30,17 @@ function loadImage(name) {
 async function boot() {
   const canvas = document.getElementById('game'), ctx = canvas.getContext('2d'), status = document.getElementById('status');
   const body = document.body, superBtn = document.querySelector('#pad .s');
+  const portrait = matchMedia('(orientation: portrait)');
+  const landscapeButton = document.getElementById('landscape');
+  let wantsLandscape = false;
+  function turned() { return wantsLandscape && portrait.matches; }
+  function localPoint(e, element) {
+    const r = element.getBoundingClientRect();
+    return turned() ? { x: e.clientY - r.top, y: r.right - e.clientX }
+      : { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
   const audio = createAudio();
-  const input = createInput(window, () => audio.unlock(), document.querySelectorAll('[data-act]'), { zone: document.getElementById('zone'), ring: document.getElementById('stick') });
+  const input = createInput(window, () => audio.unlock(), document.querySelectorAll('[data-act]'), { zone: document.getElementById('zone'), ring: document.getElementById('stick'), point: e => localPoint(e, document.getElementById('pad')) });
   const touch = matchMedia('(pointer: coarse)').matches;
   if (touch) body.classList.add('touch');
 
@@ -70,12 +79,21 @@ async function boot() {
   let scale = 1, quality = 1, game = null;
   const cap = touch ? 1.5 : 2;
   function resize() {
-    const box = canvas.parentElement.getBoundingClientRect();
-    const css = Math.min(box.width / VIEW.w, box.height / VIEW.h);
+    const box = canvas.parentElement;
+    const css = Math.min(box.clientWidth / VIEW.w, box.clientHeight / VIEW.h);
     canvas.style.width = `${VIEW.w * css}px`; canvas.style.height = `${VIEW.h * css}px`;
     scale = Math.min(cap, Math.max(0.75, css * (window.devicePixelRatio || 1) * quality));
     canvas.width = Math.round(VIEW.w * scale); canvas.height = Math.round(VIEW.h * scale);
   }
+  function updateOrientation() {
+    body.classList.toggle('turned', turned());
+    landscapeButton.textContent = turned() ? 'Revenir en portrait' : 'Jouer en paysage';
+    landscapeButton.setAttribute('aria-pressed', String(turned()));
+    input.clear();
+    resize();
+  }
+  landscapeButton.addEventListener('click', () => { wantsLandscape = !wantsLandscape; updateOrientation(); });
+  portrait.addEventListener('change', updateOrientation);
   window.addEventListener('resize', resize);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas.parentElement);
   resize();
@@ -100,8 +118,8 @@ async function boot() {
   canvas.addEventListener('pointerdown', (e) => {
     audio.unlock();
     if (borne.capte(game)) return; // démo, scores, générique : le toucher interrompt et est avalé
-    const r = canvas.getBoundingClientRect();
-    game.click(((e.clientX - r.left) / r.width) * VIEW.w, ((e.clientY - r.top) / r.height) * VIEW.h, input);
+    const point = localPoint(e, canvas);
+    game.click(point.x * VIEW.w / canvas.clientWidth, point.y * VIEW.h / canvas.clientHeight, input);
   });
   // Le plein écran est facultatif et répond au bouton dédié.
   const goFull = async () => {
